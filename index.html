@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Onboarding — Authland Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Lato:wght@400;700&family=Montserrat:wght@400;500&family=Merriweather:wght@400;700&family=Raleway:wght@400;500&family=Nunito+Sans:wght@400;600&family=EB+Garamond:wght@400;500&family=Poppins:wght@400;500&family=DM+Serif+Display&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #378ADD;
+    --blue-dark: #185FA5;
+    --green: #0F6E56;
+    --green-dark: #085041;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-hint: #9b9b9b;
+    --border: rgba(0,0,0,0.12);
+    --border-mid: rgba(0,0,0,0.22);
+    --bg: #ffffff;
+    --bg-surface: #f7f7f5;
+    --bg-hover: #f2f2f0;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --success: #0F6E56;
+  }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: #f4f3ef;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .card {
+    background: var(--bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 680px;
+    padding: 2.5rem 2.5rem 2rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+  .brand-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--blue);
+    transition: width .4s ease;
+  }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-hint);
+    margin-bottom: 1.5rem;
+  }
+
+  .field { margin-bottom: 1.25rem; }
+  label.fl {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  input[type=text], input[type=email], input[type=url], select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input[type=text]:focus, input[type=email]:focus, input[type=url]:focus, select:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(55,138,221,.12);
+  }
+  textarea { resize: vertical; min-height: 88px; line-height: 1.6; }
+  select { cursor: pointer; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } .card { padding: 1.5rem 1.25rem; } }
+
+  /* Color picker */
+  .color-row { display: flex; align-items: center; gap: 10px; }
+  .color-row input[type=color] {
+    width: 44px; height: 36px; padding: 2px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius);
+    cursor: pointer; background: none;
+  }
+  .cswatch { width: 28px; height: 28px; border-radius: 6px; border: 0.5px solid var(--border); }
+  .cval { font-size: 13px; font-family: 'Courier New', monospace; color: var(--text-muted); }
+
+  /* Upload */
+  .upload-zone {
+    border: 1px dashed var(--border-mid);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .upload-zone:hover { background: var(--bg-hover); }
+  .upload-zone .up-icon { font-size: 22px; margin-bottom: 6px; color: var(--text-hint); }
+  .upload-zone strong { font-size: 13px; color: var(--text); }
+  .upload-zone p { font-size: 12px; color: var(--text-hint); margin-top: 3px; }
+  .logo-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .logo-prev { width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius); border: 0.5px solid var(--border); display: none; }
+
+  /* Font picker */
+  .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  @media (max-width: 480px) { .font-grid { grid-template-columns: 1fr; } }
+  .font-opt {
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+  }
+  .font-opt:hover { background: var(--bg-hover); }
+  .font-opt.selected { border-color: var(--blue); background: rgba(55,138,221,.06); }
+  .font-opt .fname { font-size: 15px; font-weight: 500; color: var(--text); }
+  .font-opt .fsub { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+
+  /* Checkboxes */
+  .checkbox-group { display: flex; flex-direction: column; gap: 9px; }
+  .checkbox-group label {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; font-weight: 400; color: var(--text);
+    cursor: pointer; line-height: 1.5;
+  }
+  .checkbox-group input[type=checkbox] {
+    width: 16px; height: 16px; margin-top: 2px;
+    flex-shrink: 0; cursor: pointer; accent-color: var(--blue);
+  }
+
+  /* Rating table */
+  .rating-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .rating-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+  .rating-table th {
+    font-size: 11px; font-weight: 600; color: var(--text-hint);
+    text-align: center; padding: 4px 2px; width: 36px;
+    position: sticky; top: 0; background: var(--bg);
+  }
+  .rating-table th:first-child { text-align: left; width: auto; min-width: 200px; }
+  .rating-table td { text-align: center; padding: 5px 2px; border-bottom: 0.5px solid var(--border); }
+  .rating-table td:first-child { text-align: left; color: var(--text); padding-right: 10px; line-height: 1.4; }
+  .rating-table tr:last-child td { border-bottom: none; }
+  .rating-table tr:hover td { background: var(--bg-surface); }
+  .rating-table input[type=radio] { width: 14px; height: 14px; cursor: pointer; accent-color: var(--blue); }
+
+  /* Navigation */
+  .nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 2rem; padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+  }
+  .step-ind { font-size: 12px; color: var(--text-hint); }
+  .btn-group { display: flex; gap: 10px; }
+  .btn-back {
+    background: none; border: 0.5px solid var(--border-mid);
+    color: var(--text-muted); padding: 9px 20px;
+    border-radius: var(--radius); font-size: 14px;
+    font-family: inherit; cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-back:hover { background: var(--bg-surface); }
+  .btn-next {
+    background: var(--blue); border: none; color: #fff;
+    padding: 9px 24px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background .15s;
+  }
+  .btn-next:hover { background: var(--blue-dark); }
+
+  /* Summary */
+  .sc {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .sc h3 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--text-hint); margin-bottom: 10px;
+  }
+  .sr {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 5px 0; border-bottom: 0.5px solid var(--border);
+    font-size: 13px; gap: 12px;
+  }
+  .sr:last-child { border-bottom: none; }
+  .sk { color: var(--text-muted); flex-shrink: 0; }
+  .sv { color: var(--text); text-align: right; word-break: break-word; }
+  .cprev { display: flex; align-items: center; gap: 6px; }
+  .swsm { width: 18px; height: 18px; border-radius: 4px; border: 0.5px solid var(--border); flex-shrink: 0; }
+
+  /* Email send */
+  .email-row { display: flex; gap: 8px; margin-top: .75rem; }
+  .email-row input { flex: 1; }
+  .btn-send {
+    background: var(--green); border: none; color: #fff;
+    padding: 9px 20px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; white-space: nowrap;
+    transition: background .15s;
+  }
+  .btn-send:hover { background: var(--green-dark); }
+  .smsg { font-size: 13px; color: var(--success); margin-top: 8px; }
+
+  /* Step indicator dots */
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-mid); transition: background .3s, transform .3s; }
+  .dot.active { background: var(--blue); transform: scale(1.3); }
+  .dot.done { background: var(--blue); opacity: .4; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Authland Connect — Partner Onboarding</span>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="pb" style="width:20%"></div></div>
+
+  <!-- STEP 1 — Osnovni podaci -->
+  <div class="step active" id="step1">
+    <div class="section-label">Korak 1 — Osnovni podaci</div>
+    <div class="row2">
+      <div class="field"><label class="fl">Ime tvrtke *</label><input type="text" id="tvrtka" placeholder="npr. Hotel Pinija d.o.o."></div>
+      <div class="field"><label class="fl">Kontakt osoba *</label><input type="text" id="kontakt" placeholder="Ime i prezime"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label class="fl">Email adresa *</label><input type="email" id="email" placeholder="kontakt@tvrtka.hr"></div>
+      <div class="field"><label class="fl">Web stranica</label><input type="url" id="web" placeholder="https://"></div>
+    </div>
+    <div class="field"><label class="fl">Kratki opis tvrtke</label><textarea id="opis" placeholder="Čime se bavite, tko su vaši klijenti..."></textarea></div>
+  </div>
+
+  <!-- STEP 2 — Brand identitet -->
+  <div class="step" id="step2">
+    <div class="section-label">Korak 2 — Brand identitet</div>
+    <div class="field">
+      <label class="fl">Primarna boja branda</label>
+      <div class="color-row">
+        <input type="color" id="c1" value="#378ADD" oninput="upColor('c1','sw1','cv1')">
+        <div class="cswatch" id="sw1" style="background:#378ADD"></div>
+        <span class="cval" id="cv1">#378ADD</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="fl">Sekundarna boja branda</label>
+      <div class="color-row">
+        <input type="color" id="c2" value="#1D9E75" oninput="upColor('c2','sw2','cv2')">
+        <div class="cswatch" id="sw2" style="background:#1D9E75"></div>
+        <span class="cval" id="cv2">#1D9E75</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="fl">Logotip (PNG, SVG, JPG)</label>
+      <div class="upload-zone" onclick="document.getElementById('logoInp').click()">
+        <div class="up-icon">↑</div>
+        <strong>Klikni za upload logotipa</strong>
+        <p>Maks. 5 MB — PNG, SVG ili JPG</p>
+        <input type="file" id="logoInp" accept="image/*" style="display:none" onchange="handleLogo(this)">
+      </div>
+      <div class="logo-row">
+        <img id="logoPrev" class="logo-prev" src="" alt="Logo preview">
+        <span id="logoName" style="font-size:12px;color:var(--text-hint)"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="fl">Font branda</label>
+      <div class="font-grid">
+        <div class="font-opt" onclick="selFont(this,'Playfair Display')">
+          <div class="fname" style="font-family:'Playfair Display'">Playfair Display</div>
+          <div class="fsub">Serif · elegantno, klasično</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Lato')">
+          <div class="fname" style="font-family:'Lato'">Lato</div>
+          <div class="fsub">Sans-serif · moderno, čisto</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Montserrat')">
+          <div class="fname" style="font-family:'Montserrat'">Montserrat</div>
+          <div class="fsub">Sans-serif · geometrijsko</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Merriweather')">
+          <div class="fname" style="font-family:'Merriweather'">Merriweather</div>
+          <div class="fsub">Serif · čitljivo, pouzdano</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Raleway')">
+          <div class="fname" style="font-family:'Raleway'">Raleway</div>
+          <div class="fsub">Sans-serif · lagano, sofisticirano</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Nunito Sans')">
+          <div class="fname" style="font-family:'Nunito Sans'">Nunito Sans</div>
+          <div class="fsub">Sans-serif · prijateljsko, okruglo</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'EB Garamond')">
+          <div class="fname" style="font-family:'EB Garamond'">EB Garamond</div>
+          <div class="fsub">Serif · književno, luksuzno</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Poppins')">
+          <div class="fname" style="font-family:'Poppins'">Poppins</div>
+          <div class="fsub">Sans-serif · tech, mlado</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'DM Serif Display')">
+          <div class="fname" style="font-family:'DM Serif Display'">DM Serif Display</div>
+          <div class="fsub">Serif · editorijalno, bold</div>
+        </div>
+        <div class="font-opt" onclick="selFont(this,'Space Grotesk')">
+          <div class="fname" style="font-family:'Space Grotesk'">Space Grotesk</div>
+          <div class="fsub">Sans-serif · digitalno, svježe</div>
+        </div>
+      </div>
+      <input type="hidden" id="selFontVal">
+    </div>
+  </div>
+
+  <!-- STEP 3 — Kanali distribucije -->
+  <div class="step" id="step3">
+    <div class="section-label">Korak 3 — Kanali distribucije</div>
+    <div class="field">
+      <label class="fl">Preferirani kanali za promoviranje lokalnih doživljaja</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" class="kanal" value="Integracija na web stranicu"> Integracija na web stranicu</label>
+        <label><input type="checkbox" class="kanal" value="Email sekvence i komunikacija"> Email sekvence i komunikacija</label>
+        <label><input type="checkbox" class="kanal" value="Fizička komunikacija (domaćin, concierge, recepcija)"> Fizička komunikacija (domaćin, concierge, recepcija)</label>
+        <label><input type="checkbox" class="kanal" value="Integracija u mobilnu aplikaciju"> Integracija u mobilnu aplikaciju</label>
+        <label><input type="checkbox" class="kanal" value="Digitalni ekrani i offline promocija (plakati, tableti i dr.)"> Digitalni ekrani i offline promocija (plakati, tableti i dr.)</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 — Rangiranje kategorija -->
+  <div class="step" id="step4">
+    <div class="section-label">Korak 4 — Rangiranje kategorija doživljaja</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.6">Ocijeni važnost svake kategorije za tvoje goste.<br><strong style="color:var(--text)">1 = najmanje važno &nbsp;·&nbsp; 10 = najvažnije</strong></p>
+    <div class="rating-scroll">
+      <table class="rating-table" id="ratingTable">
+        <thead>
+          <tr>
+            <th style="text-align:left">Kategorija</th>
+            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+            <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+          </tr>
+        </thead>
+        <tbody id="ratingBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STEP 5 — Pregled i slanje -->
+  <div class="step" id="step5">
+    <div class="section-label">Korak 5 — Pregled i potvrda</div>
+
+    <div class="sc">
+      <h3>Osnovni podaci</h3>
+      <div class="sr"><span class="sk">Tvrtka</span><span class="sv" id="s_tv">—</span></div>
+      <div class="sr"><span class="sk">Kontakt</span><span class="sv" id="s_ko">—</span></div>
+      <div class="sr"><span class="sk">Email</span><span class="sv" id="s_em">—</span></div>
+      <div class="sr"><span class="sk">Web</span><span class="sv" id="s_we">—</span></div>
+      <div class="sr"><span class="sk">Opis</span><span class="sv" id="s_op">—</span></div>
+    </div>
+
+    <div class="sc">
+      <h3>Brand identitet</h3>
+      <div class="sr"><span class="sk">Primarna boja</span><span class="sv"><div class="cprev"><div class="swsm" id="s_sw1"></div><span id="s_c1">—</span></div></span></div>
+      <div class="sr"><span class="sk">Sekundarna boja</span><span class="sv"><div class="cprev"><div class="swsm" id="s_sw2"></div><span id="s_c2">—</span></div></span></div>
+      <div class="sr"><span class="sk">Logotip</span><span class="sv" id="s_lo">—</span></div>
+      <div class="sr"><span class="sk">Font</span><span class="sv" id="s_fo">—</span></div>
+    </div>
+
+    <div class="sc">
+      <h3>Kanali distribucije</h3>
+      <div class="sr"><span class="sk">Odabrani kanali</span><span class="sv" id="s_ka">—</span></div>
+    </div>
+
+    <div class="sc">
+      <h3>Rangiranje doživljaja</h3>
+      <div id="s_ratings"></div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:.5rem;font-weight:600">Pošalji podatke na email:</p>
+      <div class="email-row">
+        <input type="email" id="sendTo" placeholder="primatelj@tvrtka.hr">
+        <button class="btn-send" onclick="sendEmail()">Pošalji ↗</button>
+      </div>
+      <div id="smsg" class="smsg"></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav">
+    <div class="dots" id="dotRow"></div>
+    <div class="btn-group">
+      <button class="btn-back" id="btnB" onclick="goBack()" style="display:none">← Natrag</button>
+      <button class="btn-next" id="btnN" onclick="goNext()">Dalje →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CATS = [
+  "Brodski izleti i najam brodova",
+  "Vinske degustacije i izleti",
+  "Quad/buggy/jeep safari ture",
+  "Gastro/food ture",
+  "Degustacije piva",
+  "Degustacije ulja",
+  "Degustacije likera",
+  "Izleti u nacionalne parkove",
+  "Walking ture gradom",
+  "Cooking class aktivnosti",
+  "Izleti u vodene i zabavne parkove",
+  "Kayak ture",
+  "Jet-ski najam i izleti",
+  "Degustacije sira i mliječnih proizvoda",
+  "Kultura i razgledavanje (izleti, ulaznice)",
+  "Privatni transferi",
+  "Najam automobila (Rent-a-Car)",
+  "Aktivnosti planinarenja (Hiking)",
+  "Penjačke aktivnosti (Rock-climbing)",
+  "Stand up paddling",
+  "Rafting na rijekama"
+];
+
+const TOT = 5;
+let cur = 1;
+
+// Build rating table
+(function() {
+  const tb = document.getElementById('ratingBody');
+  CATS.forEach((cat, i) => {
+    const tr = document.createElement('tr');
+    let tds = `<td>${cat}</td>`;
+    for (let r = 1; r <= 10; r++) {
+      tds += `<td><input type="radio" name="r${i}" value="${r}"></td>`;
+    }
+    tr.innerHTML = tds;
+    tb.appendChild(tr);
+  });
+})();
+
+// Build dots
+(function() {
+  const dr = document.getElementById('dotRow');
+  for (let i = 1; i <= TOT; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.id = 'dot' + i;
+    dr.appendChild(d);
+  }
+})();
+
+function upColor(id, sw, cv) {
+  const v = document.getElementById(id).value;
+  document.getElementById(sw).style.background = v;
+  document.getElementById(cv).textContent = v;
+}
+
+function handleLogo(inp) {
+  if (!inp.files[0]) return;
+  const f = inp.files[0];
+  document.getElementById('logoName').textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+  const r = new FileReader();
+  r.onload = e => {
+    const img = document.getElementById('logoPrev');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+function selFont(el, name) {
+  document.querySelectorAll('.font-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('selFontVal').value = name;
+}
+
+function goNext() { if (cur < TOT) { cur++; render(); } }
+function goBack() { if (cur > 1) { cur--; render(); } }
+
+function render() {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + cur).classList.add('active');
+  document.getElementById('pb').style.width = (cur / TOT * 100) + '%';
+  document.getElementById('btnB').style.display = cur > 1 ? 'inline-block' : 'none';
+  document.getElementById('btnN').style.display = cur === TOT ? 'none' : 'inline-block';
+  for (let i = 1; i <= TOT; i++) {
+    const d = document.getElementById('dot' + i);
+    d.className = 'dot' + (i === cur ? ' active' : (i < cur ? ' done' : ''));
+  }
+  if (cur === TOT) buildSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildSummary() {
+  const v = id => document.getElementById(id).value || '—';
+  document.getElementById('s_tv').textContent = v('tvrtka');
+  document.getElementById('s_ko').textContent = v('kontakt');
+  document.getElementById('s_em').textContent = v('email');
+  document.getElementById('s_we').textContent = v('web') || '—';
+  document.getElementById('s_op').textContent = v('opis') || '—';
+  const c1 = document.getElementById('c1').value;
+  const c2 = document.getElementById('c2').value;
+  document.getElementById('s_sw1').style.background = c1;
+  document.getElementById('s_c1').textContent = c1;
+  document.getElementById('s_sw2').style.background = c2;
+  document.getElementById('s_c2').textContent = c2;
+  document.getElementById('s_lo').textContent = document.getElementById('logoName').textContent || '—';
+  document.getElementById('s_fo').textContent = v('selFontVal');
+  const kn = [...document.querySelectorAll('.kanal:checked')].map(c => c.value);
+  document.getElementById('s_ka').textContent = kn.length ? kn.join(', ') : '—';
+  const rDiv = document.getElementById('s_ratings');
+  rDiv.innerHTML = '';
+  CATS.forEach((cat, i) => {
+    const sel = document.querySelector(`input[name=r${i}]:checked`);
+    if (sel) {
+      const d = document.createElement('div');
+      d.className = 'sr';
+      d.innerHTML = `<span class="sk" style="font-size:12px">${cat}</span><span class="sv">${sel.value}/10</span>`;
+      rDiv.appendChild(d);
+    }
+  });
+  if (!rDiv.children.length) {
+    rDiv.innerHTML = '<span style="color:var(--text-hint);font-size:13px">Nijedna kategorija nije ocijenjena.</span>';
+  }
+}
+
+function sendEmail() {
+  const to = document.getElementById('sendTo').value.trim();
+  if (!to || !to.includes('@')) {
+    document.getElementById('smsg').style.color = '#c0392b';
+    document.getElementById('smsg').textContent = 'Unesite ispravnu email adresu.';
+    return;
+  }
+  const tv = document.getElementById('tvrtka').value;
+  const kn = [...document.querySelectorAll('.kanal:checked')].map(c => c.value).join(', ') || '—';
+  let ratings = '';
+  CATS.forEach((cat, i) => {
+    const s = document.querySelector(`input[name=r${i}]:checked`);
+    if (s) ratings += `  ${cat}: ${s.value}/10\n`;
+  });
+  const body =
+    `AUTHLAND CONNECT — PARTNER ONBOARDING\n` +
+    `${'='.repeat(40)}\n\n` +
+    `OSNOVNI PODACI\n` +
+    `Tvrtka: ${document.getElementById('tvrtka').value}\n` +
+    `Kontakt: ${document.getElementById('kontakt').value}\n` +
+    `Email: ${document.getElementById('email').value}\n` +
+    `Web: ${document.getElementById('web').value || '—'}\n` +
+    `Opis: ${document.getElementById('opis').value || '—'}\n\n` +
+    `BRAND IDENTITET\n` +
+    `Primarna boja: ${document.getElementById('c1').value}\n` +
+    `Sekundarna boja: ${document.getElementById('c2').value}\n` +
+    `Logotip: ${document.getElementById('logoName').textContent || '—'}\n` +
+    `Font: ${document.getElementById('selFontVal').value || '—'}\n\n` +
+    `KANALI DISTRIBUCIJE\n${kn}\n\n` +
+    `RANGIRANJE DOŽIVLJAJA\n${ratings || '—'}`;
+
+  window.location.href = `mailto:${to}?subject=Onboarding: ${tv || 'Novi partner'}&body=${encodeURIComponent(body)}`;
+  document.getElementById('smsg').style.color = '#0F6E56';
+  document.getElementById('smsg').textContent = 'Otvara se email klijent...';
+}
+</script>
+</body>
+</html>
